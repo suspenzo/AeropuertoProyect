@@ -26,6 +26,17 @@
                     <label class="block text-gray-700 font-bold mb-2">Código de Vuelo</label>
                     <input type="text" name="codigo_vuelo" placeholder="Ej: V-1050" class="w-full border border-gray-300 p-2 rounded focus:outline-none focus:border-blue-500" required>
                 </div>
+                
+                <div>
+                    <label class="block text-gray-700 font-bold mb-2">Aerolínea Responsable</label>
+                    <select name="aerolinea_id" class="w-full border border-gray-300 p-2 rounded focus:outline-none focus:border-blue-500" required>
+                        <option value="">-- Seleccione Aerolínea --</option>
+                            @foreach($aerolineas as $a)
+                                <option value="{{ $a->id }}">{{ $a->nombre }} ({{ $a->codigo_iata }})</option>
+                            @endforeach
+                    </select>
+                </div>
+
                 <div>
                     <label class="block text-gray-700 font-bold mb-2">Asientos Disponibles</label>
                     <input type="number" name="asientos_disponibles" placeholder="Ej: 150" class="w-full border border-gray-300 p-2 rounded focus:outline-none focus:border-blue-500" required>

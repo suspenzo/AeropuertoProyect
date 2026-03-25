@@ -1,6 +1,10 @@
 <?php
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\VueloController; // IA GEMINI
+use App\Http\Controllers\AerolineaController;
+use App\Http\Controllers\PasajeroController;
+use App\Http\Controllers\DashboardController;
+
 
 
 /*
@@ -23,6 +27,12 @@ Route::get('/inicio', function () {
 // Esta es la nueva ruta
 // Esta sola línea crea las 7 rutas (index, create, store, show, edit, update, destroy)
 Route::resource('vuelos', VueloController::class);
+Route::resource('aerolineas', AerolineaController::class);
+Route::resource('pasajeros', PasajeroController::class);
 
 // Ruta para entrar al dashboard
-Route::get('/', [VueloController::class, 'dashboard'])->name('vuelos.dashboard');
+Route::get('/vuelos.dashboard', [VueloController::class, 'dashboard'])->name('vuelos.dashboard');
+
+//Index por defecto
+//Dashboard en el inicio
+Route::get('/', [DashboardController::class, 'index'])->name('layouts.dashboard');

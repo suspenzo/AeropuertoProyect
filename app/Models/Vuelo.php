@@ -15,6 +15,12 @@ class Vuelo extends Model
         'origen', 
         'destino', 
         'asientos_disponibles',
-        'precio'
+        'precio',
+        'aerolinea_id'
     ];
+    // Dentro de la clase Vuelo
+    public function aerolinea()
+    {
+        return $this->belongsTo(Aerolinea::class);
+    }
 }

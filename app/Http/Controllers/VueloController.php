@@ -24,11 +24,14 @@ class VueloController extends Controller
     // Retornamos la vista pasando también el texto buscado para que no se borre del input
     return view('vuelos.index', compact('vuelos', 'buscar'));
     }
-
     
     // 2. Muestra el formulario para crear un vuelo
     public function create() {
-        return view('vuelos.create'); 
+        // Traemos todas las aerolíneas de la base de datos
+        $aerolineas = \App\Models\Aerolinea::all(); 
+    
+        // Se las pasamos a la vista de vuelos
+        return view('vuelos.create', compact('aerolineas')); 
     }
 
     // 3. Recibe los datos del formulario y los guarda en la BD
@@ -36,6 +39,7 @@ class VueloController extends Controller
         // 1. Validamos los datos (Si algo falta, Laravel nos avisa automáticamente)
     $request->validate([
         'codigo_vuelo' => 'required|unique:vuelos|max:10',
+        'aerolinea_id' => 'required|exists:aerolineas,id', // Valida que el ID exista en la tabla aerolineas
         'origen' => 'required|string|max:50',
         'destino' => 'required|string|max:50',
         'asientos_disponibles' => 'required|integer|min:1',

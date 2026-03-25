@@ -10,13 +10,14 @@
 
     <nav class="bg-blue-900 text-white shadow-lg p-4 mb-8">
         <div class="container mx-auto flex justify-between items-center">
-            <a href="{{ route('vuelos.index') }}" class="text-xl font-bold tracking-wider">
+            <a href="{{ route('layouts.dashboard') }}" class="text-xl font-bold tracking-wider">
                 ✈️ AEROPUERTO INTERNACIONAL
             </a>
             <div class="space-x-4">
                 <a href="{{ route('vuelos.dashboard') }}" class="hover:text-blue-200 transition">Dashboard</a>
                 <a href="{{ route('vuelos.index') }}" class="hover:text-blue-200 transition">Vuelos</a>
-                <a href="#" class="hover:text-blue-200 transition text-gray-400">Pasajeros (Próximamente)</a>
+                <a href="{{ route('aerolineas.index') }}" class="hover:text-blue-200 transition">Aerolineas </a>
+                <a href="{{ route('pasajeros.index') }}" class="hover:text-blue-200 transition">Pasajeros </a>
             </div>
         </div>
     </nav>
