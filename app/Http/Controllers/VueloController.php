@@ -13,13 +13,8 @@ class VueloController extends Controller
         // Capturamos el texto que viene del buscador
     $buscar = $request->query('buscar');
 
-    // Consultamos con filtros si el usuario escribió algo
-    $vuelos = Vuelo::when($buscar, function ($query, $buscar) {
-        return $query->where('codigo_vuelo', 'LIKE', "%{$buscar}%")
-                    ->orWhere('origen', 'LIKE', "%{$buscar}%")
-                    ->orWhere('destino', 'LIKE', "%{$buscar}%");
-    })->paginate(10) // Trae de 10 en 10
-    ->withQueryString(); // Mantiene el parámetro 'buscar' en los links de página
+    // Por esto (Carga ansiosa o Eager Loading):
+    $vuelos = Vuelo::with('aerolinea')->get();
 
     // Retornamos la vista pasando también el texto buscado para que no se borre del input
     return view('vuelos.index', compact('vuelos', 'buscar'));
@@ -96,6 +91,24 @@ class VueloController extends Controller
         $vuelo->update($request->all()); // Actualizamos los datos
 
         return redirect()->route('vuelos.index')->with('success', '¡Vuelo actualizado correctamente!');
+    }
+
+    // Función para ver la papelera
+    public function papelera()
+    {
+        // onlyTrashed() trae SOLO los borrados lógicamente
+        $vuelosBorrados = Vuelo::with('aerolinea')->onlyTrashed()->get();
+        return view('vuelos.papelera', compact('vuelosBorrados'));
+    }
+
+    //restaurar datos
+    public function restaurar($id) {
+    // Debemos obligar a Laravel a buscar también en los borrados
+        $vuelo = Vuelo::withTrashed()->findOrFail($id);
+    
+        $vuelo->restore(); // ¡Resucitado y visible en la app nuevamente!
+    
+        return redirect()->route('vuelos.index')->with('success', '¡Vuelo restaurado con éxito!');;
     }
 
     // DASHBOARD

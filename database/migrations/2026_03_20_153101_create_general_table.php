@@ -30,15 +30,18 @@ return new class extends Migration
             $table->string('destino');
             $table->integer('asientos_disponibles');
             $table->decimal('precio', 8, 2); // 8 dígitos en total, 2 decimales
+            $table->softDeletes(); // Esto crea la columna 'deleted_at' en la base de datos
             $table->timestamps(); //crea magicamente "created_at" y "update_at"
         });
 
         //pasajeros
         Schema::create('pasajeros', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('vuelo_id')->constrained('vuelos')->onDelete('cascade');
             $table->string('nombre_completo');
             $table->string('dni_pasaporte')->unique();
             $table->string('email')->nullable();
+            $table->softDeletes(); 
             $table->timestamps();
         });
     }

@@ -18,6 +18,17 @@
         @csrf
         
         <div class="mb-4">
+            <label class="block text-gray-700 text-sm font-bold mb-2" for="vuelo_id">Asignar a Vuelo</label>
+            <select name="vuelo_id" id="vuelo_id" class="shadow border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:border-blue-500" required>
+                <option value="">-- Seleccione un Vuelo --</option>
+                    @foreach($vuelos as $vuelo)
+                    <!-- Muestra el código del vuelo y su destino para que sea fácil elegir -->
+                    <option value="{{ $vuelo->id }}">{{ $vuelo->codigo_vuelo ?? 'Vuelo' }} - Origen: {{ $vuelo->origen }} - Destino: {{ $vuelo->destino }}</option>
+                    @endforeach
+            </select>
+        </div>
+
+        <div class="mb-4">
             <label class="block text-gray-700 text-sm font-bold mb-2" for="nombre_completo">Nombre Completo</label>
             <input type="text" name="nombre_completo" id="nombre_completo" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:border-blue-500" placeholder="Ej: Juan Pérez" value="{{ old('nombre_completo') }}" required>
         </div>

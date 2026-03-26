@@ -2,9 +2,7 @@
 @section('title', 'Lista de Vuelos')
 @section('content') 
 <div class="max-w-6xl mx-auto bg-white p-8 rounded-lg shadow-lg">
-    <div class="bg-white p-2 rounded-lg -md -ml-2">
-        <h2 class="text-3xl font-bold mb-3 text-gray-800">Panel de Control de Vuelos</h2>
-    </div>
+    
         <h1 class="text-3xl font-bold mb-6 text-blue-900 border-b pb-4">Vuelos Disponibles ({{ count($vuelos) }})
         </h1>
         
@@ -31,6 +29,14 @@
                 @endif
             </form>
 
+            <a href="{{ route('vuelos.dashboard') }}" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 shadow-md font-bold">
+                Dashboard Vuelos
+            </a>
+
+            <a href="{{ route('vuelos.papelera') }}" class="bg-gray-600 text-white px-4 py-2 rounded hover:bg-gray-700 font-bold shadow">
+                🗑️ Ver Papelera
+            </a>
+
             <a href="{{ route('vuelos.create') }}" class="bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700 shadow-md font-bold">
                 + Nuevo Vuelo
             </a>
@@ -41,6 +47,7 @@
                 <thead>
                     <tr class="bg-blue-600 text-white">
                         <th class="p-3 border">Código</th>
+                        <th class="p-3 border">Aerolinea</th>
                         <th class="p-3 border">Origen</th>
                         <th class="p-3 border">Destino</th>
                         <th class="p-3 border">Asientos</th>
@@ -52,6 +59,7 @@
                 @foreach($vuelos as $vuelo)
                     <tr class="hover:bg-blue-50 transition-colors">
                         <td class="p-3 border font-mono font-bold text-blue-700">{{ $vuelo->codigo_vuelo }}</td>
+                        <td class="p-3 border">{{ $vuelo->aerolinea->nombre ?? 'Sin asignar' }}</td>
                         <td class="p-3 border">{{ $vuelo->origen }}</td>
                         <td class="p-3 border">{{ $vuelo->destino }}</td>
                         <td class="p-3 border text-center">{{       $vuelo->asientos_disponibles }}</td>
@@ -76,9 +84,7 @@
                 </tbody>
             </table>
         </div>
-        <div class="mt-6">
-            {{ $vuelos->links() }}
-        </div>
+        
 </div>
 
 

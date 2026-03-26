@@ -4,6 +4,9 @@
 <div class="container mx-auto px-4 py-8">
     <div class="flex justify-between items-center mb-6">
         <h1 class="text-3xl font-bold text-gray-800">🧑‍🤝‍🧑 Gestión de Pasajeros</h1>
+        <a href="{{ route('pasajeros.papelera') }}" class="bg-gray-600 text-white px-4 py-2 rounded hover:bg-gray-700 font-bold shadow">
+        🗑️ Ver Papelera
+    </a>
         <a href="{{ route('pasajeros.create') }}" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 font-bold shadow">
             + Nuevo Pasajero
         </a>
@@ -19,6 +22,7 @@
         <table class="min-w-full bg-white">
             <thead class="bg-gray-800 text-white">
                 <tr>
+                    <th class="w-1/4 text-left py-3 px-4 uppercase font-semibold text-sm">Vuelo</th>
                     <th class="w-1/4 text-left py-3 px-4 uppercase font-semibold text-sm">Nombre Completo</th>
                     <th class="w-1/4 text-left py-3 px-4 uppercase font-semibold text-sm">DNI / Pasaporte</th>
                     <th class="text-left py-3 px-4 uppercase font-semibold text-sm">Email</th>
@@ -28,6 +32,7 @@
             <tbody class="text-gray-700">
                 @foreach($pasajeros as $pasajero)
                 <tr class="border-b hover:bg-gray-50">
+                    <td class="text-left py-3 px-4">{{ $pasajero->vuelo->origen ?? 'Sin asignar' }} - {{ $pasajero->vuelo->destino ?? 'Sin asignar' }}</td>
                     <td class="text-left py-3 px-4 font-semibold">{{ $pasajero->nombre_completo }}</td>
                     <td class="text-left py-3 px-4">{{ $pasajero->dni_pasaporte }}</td>
                     <td class="text-left py-3 px-4">{{ $pasajero->email ?? 'No registrado' }}</td>

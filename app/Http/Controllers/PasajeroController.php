@@ -1,7 +1,7 @@
 <?php
 
 namespace App\Http\Controllers;
-
+use App\Models\Vuelo;
 use App\Models\Pasajero;
 use Illuminate\Http\Request;
 
@@ -9,18 +9,20 @@ class PasajeroController extends Controller
 {
     public function index()
     {
-        $pasajeros = Pasajero::all();
+        $pasajeros = Pasajero::with('vuelo')->get();
         return view('pasajeros.index', compact('pasajeros'));
     }
 
     public function create()
     {
-        return view('pasajeros.create');
+        $vuelos = Vuelo::all(); // Traemos todos los vuelos
+        return view('pasajeros.create', compact('vuelos')); // Se los mandamos a la vista
     }
 
     public function store(Request $request)
     {
         $request->validate([
+            'vuelo_id' => 'required|exists:vuelos,id',
             'nombre_completo' => 'required|string|max:255',
             'dni_pasaporte' => 'required|string|max:50|unique:pasajeros',
             'email' => 'nullable|email|max:255', // nullable significa que no es obligatorio
@@ -59,5 +61,22 @@ class PasajeroController extends Controller
         $pasajero->delete();
 
         return redirect()->route('pasajeros.index')->with('success', 'Pasajero eliminado del sistema.');
+    }
+
+    // Función para ver la papelera
+    public function papelera()
+    {
+        // onlyTrashed() trae SOLO los borrados lógicamente
+        $pasajerosBorrados = Pasajero::with('vuelo')->onlyTrashed()->get();
+        return view('pasajeros.papelera', compact('pasajerosBorrados'));
+    }
+
+    //restaurar datos
+    public function restaurar($id) {
+    // Debemos obligar a Laravel a buscar también en los borrados
+        $pasajero = Pasajero::withTrashed()->findOrFail($id);
+        $pasajero->restore(); // ¡Resucitado y visible en la app nuevamente!
+    
+        return redirect()->route('pasajeros.index')->with('success', '¡Pasajero restaurado con éxito!');;
     }
 }

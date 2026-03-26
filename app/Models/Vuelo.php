@@ -4,10 +4,11 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Vuelo extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
     //// Seguridad masiva: Protegemos qué campos 
     // se pueden llenar desde un formulario
     protected $fillable = [
@@ -18,9 +19,14 @@ class Vuelo extends Model
         'precio',
         'aerolinea_id'
     ];
-    // Dentro de la clase Vuelo
+    // Un vuelo PERTENECE A una aerolínea
     public function aerolinea()
     {
         return $this->belongsTo(Aerolinea::class);
+    }
+    // Un vuelo TIENE MUCHOS pasajeros
+    public function pasajeros()
+    {
+    return $this->hasMany(Pasajero::class);
     }
 }
