@@ -21,5 +21,8 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Paginator::useTailwind(); // <--- Añade esto
+        /*Route::prefix('api')
+        ->middleware('api')
+        ->group(base_path('routes/api.php')); */
     }
 }

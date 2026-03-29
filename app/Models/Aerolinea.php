@@ -14,4 +14,10 @@ class Aerolinea extends Model
         'nombre',
         'codigo_iata'
     ];
+
+    public function vuelos()
+    {
+        // Una aerolínea tiene muchos vuelos
+        return $this->hasMany(Vuelo::class);
+    }
 }

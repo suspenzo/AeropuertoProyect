@@ -17,7 +17,9 @@ class Vuelo extends Model
         'destino', 
         'asientos_disponibles',
         'precio',
-        'aerolinea_id'
+        'aerolinea_id',
+        'fecha_salida', 
+        'fecha_llegada'
     ];
     // Un vuelo PERTENECE A una aerolínea
     public function aerolinea()
