@@ -26,6 +26,7 @@ class VueloController extends Controller
         // Validación al estilo del docente
         $datosValidados = $request->validate([
             'aerolinea_id'      => 'required|exists:aerolineas,id',
+            'nave_id'              => 'required|exists:naves,id',
             'codigo_vuelo'      => 'required|unique:vuelos,codigo_vuelo',
             'origen'            => 'required|string',
             'destino'           => 'required|string',

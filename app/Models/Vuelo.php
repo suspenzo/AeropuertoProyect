@@ -13,6 +13,7 @@ class Vuelo extends Model
     // se pueden llenar desde un formulario
     protected $fillable = [
         'codigo_vuelo', 
+        'nave_id',
         'origen', 
         'destino', 
         'asientos_disponibles',
@@ -30,5 +31,10 @@ class Vuelo extends Model
     public function pasajeros()
     {
     return $this->hasMany(Pasajero::class);
+    }
+    // Relación: Un vuelo es realizado por una nave física
+    public function nave()
+    {
+        return $this->belongsTo(Nave::class);
     }
 }

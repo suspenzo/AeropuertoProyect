@@ -4,6 +4,8 @@ use App\Http\Controllers\Api\VueloController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\PasajeroController;
 use App\Http\Controllers\Api\AerolineaController;
+use App\Http\Controllers\Api\ReservaController;
+use App\Http\Controllers\Api\NaveController;
 
 // Laravel le pondrá el prefijo /api automáticamente
 //Route::get('/vuelos', [VueloController::class, 'index']);
@@ -13,3 +15,5 @@ use App\Http\Controllers\Api\AerolineaController;
 Route::apiResource('vuelos', VueloController::class);
 Route::apiResource('pasajeros', PasajeroController::class);
 Route::apiResource('aerolineas', AerolineaController::class);
+Route::apiResource('reservas', ReservaController::class);
+Route::apiResource('naves', NaveController::class);

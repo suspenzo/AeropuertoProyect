@@ -20,4 +20,10 @@ class Aerolinea extends Model
         // Una aerolínea tiene muchos vuelos
         return $this->hasMany(Vuelo::class);
     }
+
+    // Una aerolínea tiene muchos aviones en su flota
+    public function naves()
+    {
+        return $this->hasMany(Nave::class);
+    }
 }

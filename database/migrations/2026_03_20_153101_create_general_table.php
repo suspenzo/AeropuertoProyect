@@ -19,12 +19,21 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        
+        //naves
+        Schema::create('naves', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('aerolinea_id')->constrained('aerolineas')->onDelete('cascade');
+            $table->string('matricula', 10)->unique(); // Ej: CP-1024
+            $table->string('modelo', 50);              // Ej: Boeing 737
+            $table->integer('capacidad');              // Ej: 180
+            $table->timestamps();
+        });
 
     // 2. Luego el "hijo" que lo referencia
         Schema::create('vuelos', function (Blueprint $table) {
             $table->id(); //crea la llave primaria PK autoincrementable
             $table->foreignId('aerolinea_id')->constrained();
+            $table->foreignId('nave_id')->nullable()->constrained('naves');
             $table->string('codigo_vuelo', 10)->unique();
             $table->string('origen');
             $table->string('destino');
@@ -44,6 +53,21 @@ return new class extends Migration
             $table->softDeletes(); 
             $table->timestamps();
         });
+
+        //reservas
+        Schema::create('reservas', function (Blueprint $table) {
+            $table->id();
+            // Relaciones (Claves foráneas)
+            $table->foreignId('vuelo_id')->constrained('vuelos')->onDelete('cascade');
+            $table->foreignId('pasajero_id')->constrained('pasajeros')->onDelete('cascade');
+        
+            $table->string('codigo_reserva')->unique(); // Ej: RES-9921
+            $table->string('asiento', 10);
+            $table->enum('estado', ['Confirmada', 'Cancelada', 'Check-in'])->default('Confirmada');
+            $table->timestamps();
+        });
+
+        
     }
 
     /**
@@ -52,11 +76,13 @@ return new class extends Migration
     public function down(): void
     {
         // 1. Borramos primero lo que depende de otros (Vuelos)
+        Schema::dropIfExists('reservas');
+        Schema::dropIfExists('pasajeros');
         Schema::dropIfExists('vuelos');
-    
+        Schema::dropIfExists('naves');
         // 2. Borramos al final las tablas maestras (Aerolíneas)
         Schema::dropIfExists('aerolineas');
 
-        Schema::dropIfExists('pasajeros');
+        
     }
 };

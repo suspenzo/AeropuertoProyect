@@ -24,7 +24,11 @@ class VueloResource extends JsonResource
             'asientos_libres' => $this->asientos_disponibles,
             
             // Podemos incluir la aerolínea de forma limpia
-            'empresa' => $this->aerolinea->nombre ?? 'Sin asignar',
+            'avion' => [
+                'matricula' => $this->nave->matricula ?? 'Sin avión asignado',
+                'modelo' => $this->nave->modelo ?? 'N/A',
+            ],
+            'aerolinea_nombre' => $this->nave->aerolinea->codigo_iata ?? 'N/A',
             
             // Relación con Pasajeros (Si tienes la relación definida en el modelo Vuelo)
             'lista_pasajeros'  => PasajeroResource::collection($this->whenLoaded('pasajeros')),
