@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use App\Models\Vuelo;
 use App\Models\Reserva;
 use App\Models\Pasajero;
+use App\Http\Resources\ReservaResource;
 
 class ReservaController extends Controller
 {
@@ -15,7 +16,8 @@ class ReservaController extends Controller
      */
     public function index()
     {
-        //
+        $reservas = Reserva::all();
+        return ReservaResource::collection($reservas);
     }
 
     public function store(Request $request)
@@ -34,6 +36,14 @@ class ReservaController extends Controller
             'error' => 'Vuelo Agotado',
             'mensaje' => 'Lo sentimos, ya no quedan asientos en este vuelo.'
         ], 422); // Error de validación de negocio
+    }
+
+    // ¿HAY ASIENTOS?
+    if ($vuelo->asientos_disponibles <= 0) {
+        return response()->json([
+            'error' => 'Vuelo agotado',
+            'mensaje' => 'Lo sentimos, ya no quedan asientos disponibles en este vuelo.'
+        ], 400);
     }
 
     // 2. Creamos la reserva
@@ -62,19 +72,78 @@ class ReservaController extends Controller
         //
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
-    {
-        //
+    public function update(Request $request, $id)
+{
+    // 1. Validamos que el nuevo vuelo exista
+    $request->validate([
+        'vuelo_id' => 'required|exists:vuelos,id'
+    ]);
+
+    $reserva = Reserva::find($id);
+    
+    if (!$reserva) {
+        return response()->json(['error' => 'Reserva no encontrada'], 404);
     }
+
+    // Si el pasajero eligió el mismo vuelo que ya tenía, no hacemos nada
+    if ($reserva->vuelo_id == $request->vuelo_id) {
+        return response()->json(['mensaje' => 'La reserva ya está en este vuelo'], 200);
+    }
+
+    $vueloNuevo = Vuelo::find($request->vuelo_id);
+
+    // 2. ¿El nuevo vuelo tiene espacio?
+    if ($vueloNuevo->asientos_disponibles <= 0) {
+        return response()->json(['error' => 'El nuevo vuelo está lleno'], 400);
+    }
+
+    // 3. Devolvemos el asiento al vuelo viejo
+    $vueloViejo = $reserva->vuelo;
+    if ($vueloViejo) {
+        $vueloViejo->increment('asientos_disponibles');
+    }
+
+    // 4. Quitamos el asiento del vuelo nuevo
+    $vueloNuevo->decrement('asientos_disponibles');
+
+    // 5. Actualizamos la reserva
+    $reserva->update([
+        'vuelo_id' => $request->vuelo_id
+    ]);
+
+    return response()->json([
+        'mensaje' => 'Cambio de vuelo exitoso',
+        'reserva_actualizada' => $reserva
+    ], 200);
+}
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    public function destroy($id)
     {
-        //
+        // 1. Buscamos la reserva
+        $reserva = Reserva::find($id);
+
+        if (!$reserva) {
+            return response()->json(['mensaje' => 'Reserva no encontrada'], 404);
+        }
+
+        // 2. Identificamos el vuelo de esa reserva
+        $vuelo = $reserva->vuelo;
+
+        // 3. Devolvemos el asiento al avión (Sumamos 1)
+        if ($vuelo) {
+            $vuelo->increment('asientos_disponibles');
+        }
+
+        // 4. Eliminamos la reserva (Cancelamos el ticket)
+        $reserva->delete();
+
+        // 5. Respondemos al Frontend
+        return response()->json([
+            'mensaje' => 'Reserva cancelada exitosamente. El asiento ha sido devuelto al vuelo.',
+            'asientos_ahora_disponibles' => $vuelo ? $vuelo->asientos_disponibles : 'N/A'
+        ], 200);
     }
 }

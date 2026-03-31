@@ -18,9 +18,18 @@ class ReservaResource extends JsonResource
             'reserva_nro' => $this->id,
             'codigo'      => $this->codigo_reserva,
             'asiento'     => $this->asiento,
-            'vuelo'       => $this->vuelo_id,
-            'pasajero'    => $this->pasajero_id,
-            'fecha'       => $this->created_at->format('d-m-Y H:i')
+            'vuelo'       => [
+                'identificador' => $this->vuelo->id,
+                'codigo' => $this->vuelo->codigo_vuelo ?? 'N/A',
+                'ruta' => ($this->vuelo->origen ?? '??') . ' - ' . ($this->vuelo->destino ?? '??'),
+                'precio' => ($this->vuelo->precio ?? 0) . ' Bs.',
+            ],
+            'pasajero' => [
+                'identificador' => $this->pasajero->id,
+                'nombre' => $this->pasajero->nombre_completo ?? 'N/A',
+                'documento' => $this->pasajero->dni_pasaporte ?? 'N/A',
+            ],
+            'fecha_reserva'       => $this->created_at->format('d-m-Y H:i')
         ];
     }
 }

@@ -24,7 +24,6 @@ class PasajeroController extends Controller
     public function store(Request $request)
     {
         $datosValidados = $request->validate([
-            'vuelo_id'   => 'required|required|exists:vuelos,id',
             'nombre_completo' => 'required|string',
             'dni_pasaporte'       => 'required|unique:pasajeros,dni_pasaporte',
             'email'    => 'required|email'
@@ -53,7 +52,6 @@ class PasajeroController extends Controller
     {
         // 1. Validamos (esta vez los campos son 'sometimes' porque quizás solo cambia uno)
     $datos = $request->validate([
-        'vuelo_id'   => 'sometimes|exists:vuelos,id',
         'nombre_completo' => 'sometimes|string',
         'email'    => 'sometimes|email'
     ]);

@@ -11,7 +11,6 @@ class Pasajero extends Model
     use HasFactory, SoftDeletes;
 
     protected $fillable = [
-        'vuelo_id',
         'nombre_completo',
         'dni_pasaporte',
         'email'

@@ -14,6 +14,7 @@ class Vuelo extends Model
     protected $fillable = [
         'codigo_vuelo', 
         'nave_id',
+        'ruta_id',
         'origen', 
         'destino', 
         'asientos_disponibles',
@@ -36,5 +37,9 @@ class Vuelo extends Model
     public function nave()
     {
         return $this->belongsTo(Nave::class);
+    }
+    public function ruta()
+    {
+        return $this->belongsTo(Ruta::class);
     }
 }

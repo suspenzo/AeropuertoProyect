@@ -29,11 +29,24 @@ return new class extends Migration
             $table->timestamps();
         });
 
-    // 2. Luego el "hijo" que lo referencia
+        //rutas
+        Schema::create('rutas', function (Blueprint $table) {
+            $table->id();
+            $table->string('origen');
+            $table->string('destino');
+            $table->integer('duracion_estimada_minutos');
+            $table->integer('distancia_km');
+            $table->timestamps();
+        });
+
+        // 2. Luego el "hijo" que lo referencia
         Schema::create('vuelos', function (Blueprint $table) {
             $table->id(); //crea la llave primaria PK autoincrementable
             $table->foreignId('aerolinea_id')->constrained();
             $table->foreignId('nave_id')->nullable()->constrained('naves');
+            $table->foreignId('ruta_id')->constrained('rutas');
+            $table->dateTime('fecha_salida')->nullable();
+            $table->dateTime('fecha_llegada')->nullable();
             $table->string('codigo_vuelo', 10)->unique();
             $table->string('origen');
             $table->string('destino');
@@ -46,7 +59,7 @@ return new class extends Migration
         //pasajeros
         Schema::create('pasajeros', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('vuelo_id')->constrained('vuelos')->onDelete('cascade');
+
             $table->string('nombre_completo');
             $table->string('dni_pasaporte')->unique();
             $table->string('email')->nullable();
@@ -79,6 +92,7 @@ return new class extends Migration
         Schema::dropIfExists('reservas');
         Schema::dropIfExists('pasajeros');
         Schema::dropIfExists('vuelos');
+        Schema::dropIfExists('rutas');
         Schema::dropIfExists('naves');
         // 2. Borramos al final las tablas maestras (Aerolíneas)
         Schema::dropIfExists('aerolineas');
