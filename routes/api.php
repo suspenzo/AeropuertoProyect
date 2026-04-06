@@ -7,11 +7,15 @@ use App\Http\Controllers\Api\AerolineaController;
 use App\Http\Controllers\Api\ReservaController;
 use App\Http\Controllers\Api\NaveController;
 use App\Http\Controllers\Api\RutaController;
+use App\Http\Controllers\Api\DashboardController;
 
 // Laravel le pondrá el prefijo /api automáticamente
 //Route::get('/vuelos', [VueloController::class, 'index']);
 
 //Route::get('/vuelos', function(){return response()->json(['mensaje'=> 'hola vuelos']);});
+
+// Ruta para el resumen del dashboard
+Route::get('dashboard/stats', [DashboardController::class, 'getStats']);
 
 Route::apiResource('vuelos', VueloController::class);
 Route::apiResource('pasajeros', PasajeroController::class);
