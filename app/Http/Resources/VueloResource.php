@@ -30,6 +30,7 @@ class VueloResource extends JsonResource
             ],
             'aerolinea_nombre' => $this->nave->aerolinea->codigo_iata ?? 'N/A',
             
+            
             // Relación con Pasajeros (Si tienes la relación definida en el modelo Vuelo)
             'lista_pasajeros'  => PasajeroResource::collection($this->whenLoaded('pasajeros')),
             'disponibilidad'   => $this->asientos_disponibles > 0 ? "ASIENTOS LIBRES" : "VUELO LLENO"

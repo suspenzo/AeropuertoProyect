@@ -146,4 +146,40 @@ class ReservaController extends Controller
             'asientos_ahora_disponibles' => $vuelo ? $vuelo->asientos_disponibles : 'N/A'
         ], 200);
     }
+
+
+    public function restore($id)
+    {
+        // 1. Buscamos la reserva INCLUSO si está en la     "papelera" (deleted_at no es null)
+        $reserva = Reserva::withTrashed()   ->findOrFail($id);
+
+        // 2. Verificamos si la reserva ya está activa (para evitar doble restauración)
+        if (!$reserva->trashed()) {
+            return response()->json(['mensaje' => 'La reserva   ya se encuentra activa.'], 400);
+        }
+
+        // 3. Buscamos el vuelo asociado
+        $vuelo = Vuelo::findOrFail($reserva->vuelo_id);
+
+        // 4. CONTROL DE SEGURIDAD: ¿Aún hay asientos? 
+        // Puede que mientras la reserva estaba borrada, otros compraron y llenaron el avión.
+        if ($vuelo->asientos_disponibles <= 0) {
+            return response()->json([
+                'error' => 'No es posible restaurar',
+                'mensaje' => 'El vuelo ya se encuentra lleno. No hay asientos disponibles para re-asignar.'
+            ], 422);
+        }
+
+        // 5. RE-OCUPAR EL ASIENTO: Restamos 1 a la disponibilidad
+        $vuelo->decrement('asientos_disponibles');
+
+        // 6. RESTAURAR: Limpiamos la columna deleted_at
+        $reserva->restore();
+
+        return response()->json([
+            'mensaje' => 'Reserva restaurada exitosamente.',
+            'vuelo' => $vuelo->codigo_vuelo,
+            'asientos_disponibles_restantes' => $vuelo->asientos_disponibles
+        ], 200);
+    }
 }

@@ -16,6 +16,9 @@ use App\Http\Controllers\Api\RutaController;
 Route::apiResource('vuelos', VueloController::class);
 Route::apiResource('pasajeros', PasajeroController::class);
 Route::apiResource('aerolineas', AerolineaController::class);
+
+Route::patch('reservas/{id}/restore', [ReservaController::class, 'restore']);
 Route::apiResource('reservas', ReservaController::class);
+
 Route::apiResource('naves', NaveController::class);
 Route::apiResource('rutas', RutaController::class);

@@ -16,6 +16,7 @@ return new class extends Migration
             $table->id();
             $table->string('nombre');
             $table->string('codigo_iata');
+            $table->softDeletes();
             $table->timestamps();
         });
 
@@ -26,6 +27,7 @@ return new class extends Migration
             $table->string('matricula', 10)->unique(); // Ej: CP-1024
             $table->string('modelo', 50);              // Ej: Boeing 737
             $table->integer('capacidad');              // Ej: 180
+            $table->softDeletes();
             $table->timestamps();
         });
 
@@ -36,6 +38,7 @@ return new class extends Migration
             $table->string('destino');
             $table->integer('duracion_estimada_minutos');
             $table->integer('distancia_km');
+            $table->softDeletes();
             $table->timestamps();
         });
 
@@ -50,6 +53,7 @@ return new class extends Migration
             $table->string('codigo_vuelo', 10)->unique();
             $table->string('origen');
             $table->string('destino');
+            $table->string('estado')->default('Programado');
             $table->integer('asientos_disponibles');
             $table->decimal('precio', 8, 2); // 8 dígitos en total, 2 decimales
             $table->softDeletes(); // Esto crea la columna 'deleted_at' en la base de datos
@@ -73,10 +77,11 @@ return new class extends Migration
             // Relaciones (Claves foráneas)
             $table->foreignId('vuelo_id')->constrained('vuelos')->onDelete('cascade');
             $table->foreignId('pasajero_id')->constrained('pasajeros')->onDelete('cascade');
-        
+            
             $table->string('codigo_reserva')->unique(); // Ej: RES-9921
             $table->string('asiento', 10);
             $table->enum('estado', ['Confirmada', 'Cancelada', 'Check-in'])->default('Confirmada');
+            $table->softDeletes();
             $table->timestamps();
         });
 

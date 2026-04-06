@@ -99,22 +99,60 @@ class VueloController extends Controller
 
     
     // MÉTODO PARA ACTUALIZAR (PUT)
-public function update(Request $request, Vuelo $vuelo) 
+public function update(Request $request, $id)
 {
-    $datos = $request->validate([
-        'aerolinea_id'         => 'sometimes|exists:aerolineas,id',
-        'codigo_vuelo'         => 'sometimes|unique:vuelos,codigo_vuelo,' . $vuelo->id,
-        'origen'               => 'sometimes|string',
-        'destino'              => 'sometimes|string',
+    $vuelo = Vuelo::findOrFail($id);
+
+    // 1. Validamos los datos que están enviando (sometimes = solo si lo envían)
+    $request->validate([
+        'ruta_id'      => 'sometimes|exists:rutas,id',
+        'nave_id'      => 'sometimes|exists:naves,id',
+        'aerolinea_id' => 'sometimes|exists:aerolineas,id',
+        'codigo_vuelo' => 'sometimes|unique:vuelos,codigo_vuelo,'.$id,
+        'fecha_salida' => 'sometimes|date',
+        'precio'       => 'sometimes|numeric',
         'asientos_disponibles' => 'sometimes|integer',
-        'precio'               => 'sometimes|numeric',
+        'estado'       => 'sometimes|string|in:Programado,En Vuelo,Aterrizado,Retrasado,Cancelado'
     ]);
 
-    $vuelo->update($datos);
+    // 2. EL ESCUDO: Verificar capacidad por si cambian la nave o los asientos
+    $nave_id = $request->nave_id ?? $vuelo->nave_id;
+    $asientos = $request->asientos_disponibles ?? $vuelo->asientos_disponibles;
+    $nave = Nave::find($nave_id);
+    
+    if ($asientos > $nave->capacidad) {
+        return response()->json([
+            'error' => 'Capacidad excedida',
+            'mensaje' => "El avión seleccionado solo tiene capacidad para {$nave->capacidad}."
+        ], 422); 
+    }
+
+    // 3. EL CÁLCULO: Si cambian la ruta o la fecha de salida, recalculamos todo
+    $ruta_id = $request->ruta_id ?? $vuelo->ruta_id;
+    $fecha_salida = $request->fecha_salida ?? $vuelo->fecha_salida;
+    
+    $ruta = Ruta::find($ruta_id);
+    $fecha_llegada = Carbon::parse($fecha_salida)
+                        ->addMinutes($ruta->duracion_estimada_minutos);
+
+    // 4. Actualizamos el registro en la base de datos
+    $vuelo->update([
+        'aerolinea_id' => $request->aerolinea_id ?? $vuelo->aerolinea_id,
+        'nave_id'      => $nave_id,
+        'ruta_id'      => $ruta_id,
+        'codigo_vuelo' => $request->codigo_vuelo ?? $vuelo->codigo_vuelo,
+        'origen'       => $ruta->origen,
+        'destino'      => $ruta->destino,
+        'fecha_salida' => $fecha_salida,
+        'fecha_llegada'=> $fecha_llegada,
+        'precio'       => $request->precio ?? $vuelo->precio,
+        'asientos_disponibles' => $asientos,
+        'estado'       => $request->estado ?? $vuelo->estado
+    ]);
 
     return response()->json([
-        'mensaje' => '¡Vuelo actualizado con éxito!',
-        'data' => new VueloResource($vuelo)
+        'mensaje' => 'Vuelo actualizado correctamente',
+        'vuelo' => $vuelo
     ], 200);
 }
 
