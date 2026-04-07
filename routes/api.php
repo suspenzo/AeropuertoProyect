@@ -17,6 +17,10 @@ use App\Http\Controllers\Api\DashboardController;
 // Ruta para el resumen del dashboard
 Route::get('dashboard/stats', [DashboardController::class, 'getStats']);
 
+Route::delete('/vuelos/{id}', [VueloController::class, 'destroy']);
+Route::post('/vuelos', [VueloController::class, 'store']);
+Route::put('/vuelos/{id}', [VueloController::class, 'update']);
+
 Route::apiResource('vuelos', VueloController::class);
 Route::apiResource('pasajeros', PasajeroController::class);
 Route::apiResource('aerolineas', AerolineaController::class);
