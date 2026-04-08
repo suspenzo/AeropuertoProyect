@@ -29,7 +29,8 @@ class ReservaResource extends JsonResource
                 'nombre' => $this->pasajero->nombre_completo ?? 'N/A',
                 'documento' => $this->pasajero->dni_pasaporte ?? 'N/A',
             ],
-            'fecha_reserva'       => $this->created_at->format('d-m-Y H:i')
+            'fecha_reserva'       => $this->created_at->format('d-m-Y H:i'),
+            'estado'              => $this->estado
         ];
     }
 }

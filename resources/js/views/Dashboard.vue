@@ -87,10 +87,11 @@
             </div>
         </div>
 
-    </div> <div class="card shadow-sm border-0 rounded-3 overflow-hidden">
+    </div>
+    <div class="card shadow-sm border-0 rounded-3 overflow-hidden">
         <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center border-bottom">
             <h3 class="h5 mb-0 fw-bold">Rutas más Populares</h3>
-            <button @click="abrirModalCrear" class="btn btn-primary btn-sm px-3">+ Nuevo Vuelo</button>
+            <button @click="abrirModalCrear" class="btn btn-primary btn-sm px-3">+ Nueva Ruta</button>
         </div>
         <div class="table-responsive">
             <table class="table table-hover align-middle mb-0">
@@ -99,6 +100,7 @@
                         <th class="ps-4">Origen</th>
                         <th>Destino</th>
                         <th class="text-center">Reservas</th>
+                        <th class="text-center pe-4">Distancia (km)</th>
                         <th class="text-center pe-4">Acciones</th>
                     </tr>
                 </thead>
@@ -111,6 +113,11 @@
                                 {{ ruta.total_reservas }}
                             </span>
                         </td>
+                        <td class="text-center">
+                            <span class="badge rounded-pill bg-primary bg-opacity-10 text-primary px-3">
+                                {{ ruta.distancia_km ? ruta.distancia_km + ' km' : '0 km' }} 
+                            </span>
+                        </td>
                         <td class="text-center pe-4">
                             <button @click="prepararEdicion(ruta)" class="btn btn-sm btn-link text-decoration-none">✏️</button>
                             <button @click="confirmarEliminacion(ruta.vuelo_id)" class="btn btn-sm btn-link text-decoration-none text-danger">🗑️</button>
@@ -121,6 +128,8 @@
         </div>
     </div>
 </div>
+
+
     </div>
 </template>
 
@@ -128,30 +137,17 @@
 import { ref, onMounted } from 'vue';
 import axios from 'axios';
 
-// --- 1. ESTADOS DE LA INTERFAZ ---
+// --- ESTADOS DE LA INTERFAZ ---
 const loading = ref(true);
-const mostrarModal = ref(false);
-const editando = ref(false); 
-const vueloIdSeleccionado = ref(null);
 const stats = ref(null);
 
-// --- 2. ESTADOS DE FILTROS (FECHAS) ---
-const hoy = new Date().toISOString().substr(0, 10);
+// --- GESTIÓN DE FECHAS (Filtros) ---
+const ahora = new Date();
+const hoySoloFecha = ahora.toISOString().substr(0, 10); 
 const fechaInicio = ref('2025-01-01');
-const fechaFin = ref(hoy);
+const fechaFin = ref(hoySoloFecha);
 
-// --- 3. ESTADOS DEL FORMULARIO ---
-const nuevoVuelo = ref({
-    codigo_vuelo: '',
-    origen: '',
-    destino: '',
-    asientos_disponibles: 100,
-    precio: 0,
-    aerolinea_id: 1, // ID por defecto de BOA
-    nave_id: 1       // ID por defecto de flota
-});
-
-// --- 4. FUNCIONES DEL DASHBOARD (DATOS) ---
+// --- CARGA DE DATOS ESTADÍSTICOS ---
 const loadDashboardData = async () => {
     loading.value = true;
     try {
@@ -171,80 +167,13 @@ const loadDashboardData = async () => {
 
 const limpiarFiltros = () => {
     fechaInicio.value = '2025-01-01';
-    fechaFin.value = hoy;
+    fechaFin.value = hoySoloFecha;
     loadDashboardData();
 };
 
-// --- 5. FUNCIONES DEL MODAL (CREAR/EDITAR/ELIMINAR) ---
-const abrirModalCrear = () => {
-    editando.value = false; // Importante resetear a false
-    mostrarModal.value = true;
-};
-
-const cerrarModal = () => {
-    mostrarModal.value = false;
-    editando.value = false;
-    vueloIdSeleccionado.value = null;
-    nuevoVuelo.value = { 
-        codigo_vuelo: '', 
-        origen: '', 
-        destino: '', 
-        asientos_disponibles: 100, 
-        precio: 0, 
-        aerolinea_id: 1, 
-        nave_id: 1 
-    };
-};
-
-const prepararEdicion = (ruta) => {
-    editando.value = true;
-    vueloIdSeleccionado.value = ruta.vuelo_id;
-    
-    // Llenamos el formulario con los datos de la fila de la tabla
-    nuevoVuelo.value = {
-        codigo_vuelo: 'BO-' + ruta.vuelo_id, 
-        origen: ruta.origen,
-        destino: ruta.destino,
-        asientos_disponibles: 100,
-        precio: 0,
-        aerolinea_id: 1,
-        nave_id: 1
-    };
-    mostrarModal.value = true;
-};
-
-const guardarVuelo = async () => {
-    try {
-        if (editando.value) {
-            await axios.put(`/api/vuelos/${vueloIdSeleccionado.value}`, nuevoVuelo.value);
-            alert('¡Vuelo actualizado!');
-        } else {
-            await axios.post('/api/vuelos', nuevoVuelo.value);
-            alert('¡Vuelo registrado!');
-        }
-        cerrarModal();
-        await loadDashboardData(); 
-    } catch (error) {
-        console.error("Error:", error);
-        alert('Error en la operación');
-    }
-};
-
-const confirmarEliminacion = async (id) => {
-    if (confirm('¿Estás seguro de eliminar este registro?')) {
-        try {
-            await axios.delete(`/api/vuelos/${id}`);
-            await loadDashboardData(); 
-            alert('Registro eliminado correctamente');
-        } catch (error) {
-            console.error("Error al eliminar:", error);
-            alert('No se pudo eliminar el registro');
-        }
-    }
-};
-
-// --- 6. CICLO DE VIDA ---
-onMounted(loadDashboardData);
+onMounted(() => {
+    loadDashboardData();
+});
 </script>
 
 <style scoped>
@@ -316,5 +245,58 @@ onMounted(loadDashboardData);
 .form-control:focus {
     border-color: #0d6efd;
     box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.05);
+}
+.modal-backdrop {
+    background-color: rgba(0, 0, 0, 0.5);
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 1040;
+}
+.modal.show {
+    z-index: 1050;
+    display: block;
+    background: rgba(0,0,0,0.2);
+}
+.form-control, 
+.form-select {
+    border-radius: 8px;
+    padding: 10px;
+    background-color: #f8f9fa;
+    border: 1px solid #dee2e6;
+    transition: all 0.2s ease;
+}
+.form-select {
+    /* Esto asegura que la flechita de Bootstrap se vea bien sobre el fondo gris claro */
+    background-color: #ffffff !important; /* Fondo blanco siempre */
+    color: #32325d !important;           /* Color de texto oscuro para que sea legible */
+    border: 1px solid #dee2e6 !important;
+    appearance: none;                     /* Quita el estilo nativo del sistema */
+    -webkit-appearance: none;
+    -moz-appearance: none;
+}
+
+.form-control:focus,
+.form-select:focus {
+    background-color: #fff;
+    border-color: #0d6efd;
+    box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.1);
+    outline: 0;
+}
+/* EVITAR EL BLOQUE AZUL EXTRAÑO EN LAS OPCIONES */
+.form-select option {
+    background-color: #ffffff;
+    color: #32325d;
+}
+/* Estilo para cuando el modal es de "Registro" (Azul) */
+.modal-header.bg-primary {
+    background: linear-gradient(87deg, #1171ef 0, #11cdef 100%) !important;
+}
+
+/* Estilo para cuando el modal es de "Edición" (Verde) */
+.modal-header.bg-success {
+    background: linear-gradient(87deg, #2dce89 0, #2dcecc 100%) !important;
 }
 </style>
