@@ -136,6 +136,7 @@
 <script setup>
 import { ref, onMounted } from 'vue';
 import axios from 'axios';
+import api from "../api";
 
 // --- ESTADOS DE LA INTERFAZ ---
 const loading = ref(true);
@@ -151,7 +152,7 @@ const fechaFin = ref(hoySoloFecha);
 const loadDashboardData = async () => {
     loading.value = true;
     try {
-        const response = await axios.get('/api/dashboard/stats', {
+        const response = await api.get('/dashboard/stats', {
             params: {
                 desde: fechaInicio.value,
                 hasta: fechaFin.value
