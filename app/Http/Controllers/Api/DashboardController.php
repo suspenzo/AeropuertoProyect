@@ -46,8 +46,9 @@ class DashboardController extends Controller
             // C. Top 3 Rutas más populares en este rango (basado en reservas de esos vuelos)
             $rutasPopulares = (clone $queryVuelos)
                 ->join('reservas', 'vuelos.id', '=', 'reservas.vuelo_id')
-                ->select('vuelos.id as vuelo_id','vuelos.origen', 'vuelos.destino', DB::raw('count(reservas.id) as total_reservas'))
-                ->groupBy('vuelos.id','vuelos.origen', 'vuelos.destino')
+                ->join('rutas', 'vuelos.ruta_id', '=', 'rutas.id')
+                ->select('vuelos.id as vuelo_id','vuelos.origen', 'vuelos.destino','rutas.distancia_km', DB::raw('count(reservas.id) as total_reservas'))
+                ->groupBy('vuelos.id','vuelos.origen', 'vuelos.destino', 'rutas.distancia_km')
                 ->orderBy('total_reservas', 'desc')
                 ->limit(3)
                 ->get();

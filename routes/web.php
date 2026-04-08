@@ -51,3 +51,7 @@ Route::get('/vuelos.dashboard', [VueloController::class, 'dashboard'])->name('vu
 //Index por defecto
 //Dashboard en el inicio*/
 Route::get('/dashboard', [DashboardController::class, 'index'])->name('layouts.dashboard');
+
+Route::get('/{any}', function () {
+    return view('welcome'); // O la vista donde cargues tu app.js
+})->where('any', '.*');
