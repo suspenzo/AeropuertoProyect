@@ -22,7 +22,7 @@ Route::get('/inicio', function () {
 });
 */
 Route::get('/', function () {
-    return view('welcome'); // <--- Esto debe coincidir con welcome.blade.php
+    return 'api funciona'; // <--- Esto debe coincidir con welcome.blade.php
 });
 
 // IA Gemini
